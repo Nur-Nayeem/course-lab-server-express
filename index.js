@@ -25,13 +25,30 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     await client.connect();
+    const courseDb = client.db("course_db");
+    const courseCollection = courseDb.collection("courses");
 
-    await client.db("admin").command({ ping: 1 });
+    app.get("/courses", async (req, res) => {
+      const result = await courseCollection
+        .find()
+        .sort({ createdAt: -1 })
+        .toArray();
+      res.send(result);
+    });
+    app.post("/courses", async (req, res) => {
+      const objectData = req.body;
+      if (objectData) {
+        objectData.createdAt = new Date();
+      }
+      const result = await courseCollection.insertOne(objectData);
+      res.send(result);
+    });
+
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
   } finally {
-    await client.close();
+    // await client.close();
   }
 }
 run().catch(console.dir);
