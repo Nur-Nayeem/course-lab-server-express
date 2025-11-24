@@ -11,7 +11,7 @@ app.get("/", (req, res) => {
   res.send("server runnnig");
 });
 
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const uri = process.env.MONGO_URI;
 
 const client = new MongoClient(uri, {
@@ -33,6 +33,12 @@ async function run() {
         .find()
         .sort({ createdAt: -1 })
         .toArray();
+      res.send(result);
+    });
+    app.get("/courses/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await courseCollection.findOne(query);
       res.send(result);
     });
     app.post("/courses", async (req, res) => {
