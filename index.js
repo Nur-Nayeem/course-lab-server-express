@@ -24,14 +24,29 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    await client.connect();
+    // await client.connect();
     const courseDb = client.db("course_db");
     const courseCollection = courseDb.collection("courses");
 
     app.get("/courses", async (req, res) => {
+      const { limit, category, search } = req.query;
+      let lt;
+      if (!limit) {
+        lt = 0;
+      } else {
+        lt = parseInt(limit);
+      }
+      const query = {};
+      if (category) {
+        query.category = category;
+      }
+      if (search) {
+        query.title = { $regex: search, $options: "i" };
+      }
       const result = await courseCollection
-        .find()
+        .find(query)
         .sort({ createdAt: -1 })
+        .limit(lt)
         .toArray();
       res.send(result);
     });
